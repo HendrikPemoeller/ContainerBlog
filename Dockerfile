@@ -19,7 +19,7 @@ RUN git clone https://github.com/panr/hugo-theme-terminal.git terminal
 WORKDIR /tmp/hugo/ContainerBlog/
 
 # Generiert den HTML, CSS, etc. des Blogs 
-RUN hugo build .
+RUN hugo build . ${HUGO_ARGS}
 
 # Wechselt in den nginx Container (Webserver)
 FROM nginx
