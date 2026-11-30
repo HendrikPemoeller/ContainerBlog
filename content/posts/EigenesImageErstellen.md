@@ -38,6 +38,9 @@ RUN git clone https://github.com/panr/hugo-theme-terminal.git terminal
 # Wechselt das Arbeitsverzeichnis
 WORKDIR /tmp/hugo/ContainerBlog/
 
+#Definiert ein Argument, dass im Build überschrieben werden kann.
+ARG HUGO_ARGS=""
+
 # Generiert den HTML, CSS, etc. des Blogs 
 RUN hugo build . ${HUGO_ARGS}
 
