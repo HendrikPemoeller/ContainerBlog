@@ -38,7 +38,7 @@ RUN git clone https://github.com/panr/hugo-theme-terminal.git terminal
 # Wechselt das Arbeitsverzeichnis
 WORKDIR /tmp/hugo/ContainerBlog/
 
-#Definiert ein Argument, dass im Build überschrieben werden kann.
+# Definiert ein Argument, dass im Build überschrieben werden kann.
 ARG HUGO_ARGS=""
 
 # Generiert den HTML, CSS, etc. des Blogs 
@@ -57,8 +57,14 @@ COPY --from=hugo /tmp/hugo/ContainerBlog/public/ /usr/share/nginx/html
 Bauen kann man das Containter-Image mit dem Build-Befehl, dieses führt die Schritte des Dockerfiles aus und stellt das Dockerfile in der localen Registry zur Verfügung. 
 
 ```bash 
-podman build . -t blog
+podman build . --build-arg HUGO_ARGS=--baseURL http://localhost:8080" -t blog
 ```
+
+Zur erklärung: 
+    - `podman build .` sagt das dockerfile aus dem aktuellen Verzeichnis bauen.
+    - `--build-arg HUGO_ARGS=--baseURL http://localhost:8080" sagt das das Argument HUGO_ARGS überschrieben werden soll
+    - `-t blog` taggt das Image als anwendung mit dem Namen Blog.s
+
 
 {{% details summary="Output" %}}
 
@@ -105,3 +111,40 @@ Successfully tagged localhost/blog:latest
 
 {{% /details %}}
 
+Die Ausgabe zeigt die einzelnen schritte an und endet mit den Identifiern des images. `1358ef81939227dd34c83917cef725ef97d8c0f68644b7077eb3a4ec49e7d572` ist ein global einzigartiger Identifiers des Images aus diesem Build. `localhost/blog:latest`sagt und dass das image localabgelegt ist und als blog:latest getaggt wurde. Wir können den Container jetzt mit folgenden Befehl starten und den service dann unter 127.0.0.1:8080 erreichen. 
+
+```bash
+podman run -p 127.0.0.1:8080:80 localhost/blog:latest` 
+```
+
+{{% details summary="Output" %}}
+
+```
+/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
+/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+/docker-entrypoint.sh: Configuration complete; ready for start up
+2026/11/30 15:28:17 [notice] 1#1: using the "epoll" event method
+2026/11/30 15:28:17 [notice] 1#1: nginx/1.31.10
+2026/11/30 15:28:17 [notice] 1#1: built by gcc 14.2.0 (Debian 14.2.0-19)
+2026/11/30 15:28:17 [notice] 1#1: OS: Linux 6.15.10-200.fc42.aarch64
+2026/11/30 15:28:17 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2026/11/30 15:28:17 [notice] 1#1: start worker processes
+2026/11/30 15:28:17 [notice] 1#1: start worker process 24
+2026/11/30 15:28:17 [notice] 1#1: start worker process 25
+2026/11/30 15:28:17 [notice] 1#1: start worker process 26
+2026/11/30 15:28:17 [notice] 1#1: start worker process 27
+2026/11/30 15:28:17 [notice] 1#1: start worker process 28
+2026/11/30 15:28:17 [notice] 1#1: start worker process 29
+2026/11/30 15:28:17 [notice] 1#1: start worker process 30
+2026/11/30 15:28:17 [notice] 1#1: start worker process 31
+```
+
+{{% /details %}}
+
+Beim nächsten mal bauen, wird das Tag `localhost/blog:latest` übrigens neu vergeben und zeigt dann auf ein neues Image. Es empfiehlt sich daher, auch immer ein anderes sprechden Tag zuvergeben, das z.B.: die Version hochzählt (`blog:v2.01`). 
