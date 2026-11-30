@@ -14,7 +14,7 @@ Das Blog läuft auf einem Hugo Content Management System, das aus Markdown-Datei
 
 ## Dockerfile
 
-Ein Dockerfile ist eine Datei mit Anweisungen, wie ein Image zu bauen ist. Häufig baut man zwei Images. Das erste ist ein Build-Image, in dem, wie in unserem Fall, aus dem Hugo-Code, HTML- und CSS-Code gebaut wird. Das hat den Vorteil, dass nichts was zun bauen und testen, der Anwendung gebraucht wird, später in dem Container vorhaneden ist, in dem er läuft. 
+Ein Dockerfile ist eine Datei mit Anweisungen, wie ein Image zu bauen ist. Häufig baut man zwei Images. Das erste ist ein Build-Image, in dem, wie in unserem Fall, aus dem Hugo-Code, HTML- und CSS-Code gebaut wird. Das hat den Vorteil, dass nichts was nur zum bauen und testen benötigt wird, später in dem Container vorhaneden ist, in dem er läuft. Wenn also zum testen z.b.: CurlLib genutzt wird ist diese später nicht zur Laufzeit, des deployten Containers Vorhanden.
 
 
 ``` bash
@@ -50,6 +50,8 @@ COPY --from=hugo /tmp/hugo/ContainerBlog/public/ /usr/share/nginx/html
 ```
 
 ## Docker/Podman Build / Run 
+
+Bauen kann man das Containter-Image mit dem Build-Befehl, dieses führt die Schritte des Dockerfiles aus und stellt das Dockerfile in der localen Registry zur Verfügung. 
 
 ```bash 
 podman build . -t blog
